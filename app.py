@@ -7,11 +7,104 @@ from collections import defaultdict
 # =========================
 # Page setup
 # =========================
-st.set_page_config(page_title="World Cup League Table", layout="wide")
+st.set_page_config(page_title="World Cup Sweepstake Table", layout="wide")
 st_autorefresh(interval=60 * 1000, key="wc_refresh")
 
-st.title("FIFA World Cup 2026 - Custom League Table")
-st.caption("Auto-refreshes every 60 seconds")
+# =========================
+# Custom styling
+# =========================
+st.markdown("""
+<style>
+    .stApp {
+        background: linear-gradient(180deg, #f4f8fb 0%, #e9f2f9 100%);
+    }
+
+    .main-title-card {
+        background: white;
+        border-radius: 24px;
+        padding: 24px 28px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+
+    .section-card {
+        background: white;
+        border-radius: 22px;
+        padding: 20px 24px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        margin-bottom: 22px;
+    }
+
+    .rules-card {
+        background: #ffffff;
+        border-radius: 22px;
+        padding: 20px 24px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        margin-top: 10px;
+        margin-bottom: 20px;
+    }
+
+    .big-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #16324f;
+        margin-bottom: 6px;
+    }
+
+    .subtitle {
+        color: #4a657d;
+        font-size: 1rem;
+    }
+
+    .football-corner {
+        font-size: 3rem;
+        text-align: right;
+        line-height: 1;
+    }
+
+    .small-note {
+        color: #5b7186;
+        font-size: 0.95rem;
+    }
+
+    div[data-testid="stDataFrame"] {
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .rules-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #16324f;
+        margin-bottom: 10px;
+    }
+
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #16324f;
+        margin-bottom: 10px;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+# =========================
+# Header
+# =========================
+col1, col2 = st.columns([6, 1])
+
+with col1:
+    st.markdown("""
+    <div class="main-title-card">
+        <div class="big-title">FIFA World Cup 2026 Sweepstake Table</div>
+        <div class="subtitle">Live standings for your sweepstake league. Refreshes automatically every 60 seconds.</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col2:
+    st.markdown("""
+    <div class="main-title-card football-corner">⚽</div>
+    """, unsafe_allow_html=True)
 
 if st.button("Refresh now"):
     st.cache_data.clear()
@@ -308,11 +401,30 @@ try:
     games, raw_payload = fetch_games()
     main_table_df, detail_df = calculate_table(games)
 
-    st.subheader("League Table")
+    st.markdown('<div class="section-card">', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">League Table</div>', unsafe_allow_html=True)
     st.dataframe(main_table_df, use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
 
-    st.subheader("Team Breakdown")
-    st.dataframe(detail_df, use_container_width=True)
+    with st.expander("View team breakdown"):
+        st.dataframe(detail_df, use_container_width=True)
+
+    st.markdown("""
+    <div class="rules-card">
+        <div class="rules-title">How the scoring works</div>
+        <div class="small-note">
+            • Each person earns <b>3 points for a win</b>, <b>1 point for a draw</b>, and <b>0 for a loss</b> for every team they own.<br><br>
+            • Knockout wins after extra time or penalties still count as a <b>win worth 3 points</b>.<br><br>
+            • Teams also earn <b>progression bonus points</b> depending on their pot.<br><br>
+            • For <b>Pot 1</b> teams, progression bonuses are:<br>
+               Round of 32 = 1, Round of 16 = 2, Quarter-final = 3, Semi-final = 4, Final = 5, Winner = 6.<br><br>
+            • Lower pots get extra bonus on top of that.  
+            So a <b>Pot 2</b> team gets 1 extra point per progression stage,  
+            a <b>Pot 3</b> team gets 2 extra points, and so on up to <b>Pot 6</b>.<br><br>
+            • <b>AC starts with 5 bonus points</b> because AC has 5 teams instead of 6.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
 except Exception as e:
     st.error(f"Error loading data: {e}")
